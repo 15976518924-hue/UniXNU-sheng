@@ -1,0 +1,15 @@
+name: diag
+on: workflow_dispatch
+jobs:
+  u:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ubuntu-ok; uname -a
+  m15:
+    runs-on: macos-15
+    steps:
+      - run: echo M15; sw_vers; xcodebuild -version; ls /Applications | grep -i xcode; uname -m; df -h /
+  m26:
+    runs-on: macos-26
+    steps:
+      - run: echo M26; sw_vers; xcodebuild -version; uname -m
