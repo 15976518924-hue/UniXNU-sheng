@@ -138,6 +138,9 @@ jobs:
           fi
           python3 tools/fetch-sources.py
 
+      - name: firmware inputs
+        working-directory: device
+        run: python3 scripts/extract-files.py
       - name: package
         working-directory: device
         env:
