@@ -123,8 +123,20 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
       - name: wifi sources
-        working-directory: device
-        run: python3 drivers/Ath12kWifi/tools/fetch-sources.py
+        working-directory: device/drivers/Ath12kWifi
+        run: |
+          set -e
+          # Pinned FreeBSD commit 95719d8a... is no longer the releng/15.1 tip; fetch it by SHA and sparse-check it
+          if [ ! -d deps/freebsd/.git ]; then
+            mkdir -p deps/freebsd
+            git -C deps/freebsd init -q
+            git -C deps/freebsd remote add origin https://github.com/freebsd/freebsd-src.git
+            git -C deps/freebsd fetch -q --depth 1 --filter=blob:none origin 95719d8a895bf8170851e9844d9b4092b1d2b6fe
+            git -C deps/freebsd sparse-checkout init --cone
+            git -C deps/freebsd sparse-checkout set sys/compat/linuxkpi sys/net80211 sys/sys
+            git -C deps/freebsd checkout -q --detach FETCH_HEAD
+          fi
+          python3 tools/fetch-sources.py
 
       - name: package
         working-directory: device
