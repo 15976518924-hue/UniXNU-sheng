@@ -154,6 +154,22 @@ jobs:
             args+=(--init-data)
           fi
           scripts/package.sh "${args[@]}"
+      - name: runtime logs on failure
+        if: failure()
+        working-directory: device
+        run: |
+          for d in ../UniXNU/out/sheng/*/sheng_ipados*/logs; do
+            [ -d "$d" ] || continue
+            for f in "$d"/*; do
+              echo "=== $f"
+              tail -160 "$f"
+            done
+          done
+          for f in ../UniXNU/out/sheng/*/sheng_ipados*/runtime/*.log; do
+            [ -f "$f" ] || continue
+            echo "=== $f"
+            tail -80 "$f"
+          done
       - uses: actions/cache/save@v4
         if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
