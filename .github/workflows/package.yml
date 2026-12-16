@@ -170,6 +170,18 @@ jobs:
             echo "=== $f"
             tail -80 "$f"
           done
+      - name: failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-diagnostics-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: warn
+          path: |
+            UniXNU/out/sheng/*/*/logs/**
+            UniXNU/out/sheng/*/*/runtime/*.log
+            UniXNU/out/sheng/*/*/tree/build/adreno-metal-plugin27/NativeAdrenoMetal.map
+            UniXNU/out/sheng/*/*/tree/build/adreno-metal-plugin27/NativeAdrenoMetal.bundle/NativeAdrenoMetal
       - uses: actions/cache/save@v4
         if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
